@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Check-List HAS — IBODE</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap');
+
+  :root {
+    --bg: #f5f0e8;
+    --surface: #ede8de;
+    --surface2: #e4ddd1;
+    --border: #c8b99a;
+    --accent: #2d6a8f;
+    --danger: #c0392b;
+    --success: #1a7a4a;
+    --warning: #c47a00;
+    --text: #1e1810;
+    --text2: #5c4a2a;
+    --text3: #8a7055;
+    --p1: #6d4c9e;
+    --p2: #1e6fa8;
+    --p3: #15794a;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+    --display: 'Syne', sans-serif;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:var(--sans); min-height:100vh; overflow-x:hidden; }
+
+  body::before {
+    content:''; position:fixed; inset:0;
+    background-image: linear-gradient(rgba(180,140,80,0.08) 1px,transparent 1px), linear-gradient(90deg,rgba(180,140,80,0.08) 1px,transparent 1px);
+    background-size:40px 40px; pointer-events:none; z-index:0;
+  }
+  body::after {
+    content:''; position:fixed; inset:0;
+    background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(120,90,40,0.06) 2px,rgba(120,90,40,0.06) 4px);
+    pointer-events:none; z-index:0;
+  }
+
+  .wrap { position:relative; z-index:1; max-width:860px; margin:0 auto; padding:20px; }
+  .screen { display:none; animation:fadeIn 0.4s ease; }
+  .screen.active { display:block; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+
+  /* TOP BAR */
+  .top-bar { display:flex; align-items:center; justify-content:space-between; padding:16px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .logo { font-family:var(--display); font-size:1.3rem; font-weight:800; letter-spacing:0.05em; background:linear-gradient(90deg,var(--accent),var(--success)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .logo span { font-weight:400; color:var(--text2); -webkit-text-fill-color:var(--text2); }
+  .badge { font-family:var(--mono); font-size:0.62rem; background:rgba(45,106,143,0.12); border:1px solid rgba(45,106,143,0.35); color:var(--accent); padding:4px 10px; border-radius:3px; letter-spacing:0.1em; }
+
+  /* BUTTONS */
+  .btn { display:inline-flex; align-items:center; gap:8px; font-family:var(--display); font-weight:700; font-size:0.9rem; padding:13px 28px; border-radius:6px; border:none; cursor:pointer; transition:all 0.2s; letter-spacing:0.03em; text-transform:uppercase; }
+  .btn-primary { background:var(--accent); color:#f5f0e8; box-shadow:0 2px 12px rgba(45,106,143,0.3); }
+  .btn-primary:hover { transform:translateY(-2px); box-shadow:0 4px 18px rgba(45,106,143,0.45); }
+  .btn-ghost { background:transparent; border:1px solid var(--border); color:var(--text2); font-family:var(--sans); font-weight:400; text-transform:none; font-size:0.85rem; }
+  .btn-ghost:hover { border-color:var(--accent); color:var(--accent); }
+  .btn-success { background:var(--success); color:#f5f0e8; box-shadow:0 2px 10px rgba(26,122,74,0.3); }
+  .btn-success:hover { transform:translateY(-2px); }
+
+  /* ═══ SPLASH ═══ */
+  .splash-hero { text-align:center; padding:50px 20px 40px; }
+  .splash-icon { width:90px; height:90px; margin:0 auto 24px; background:linear-gradient(135deg,var(--surface2),var(--surface)); border:2px solid var(--accent); border-radius:20px; display:flex; align-items:center; justify-content:center; font-size:2.8rem; box-shadow:0 0 40px rgba(45,106,143,0.35); animation:pulse 3s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{box-shadow:0 0 40px rgba(45,106,143,0.35)} 50%{box-shadow:0 0 65px rgba(45,106,143,0.6)} }
+  .splash-pretitle { font-family:var(--mono); font-size:0.66rem; color:var(--accent); letter-spacing:0.16em; text-transform:uppercase; margin-bottom:10px; }
+  .splash-title { font-family:var(--display); font-size:2.4rem; font-weight:800; line-height:1.1; margin-bottom:12px; }
+  .splash-title .hl { background:linear-gradient(90deg,var(--p1),var(--accent)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .splash-sub { font-size:0.9rem; color:var(--text2); max-width:520px; margin:0 auto 36px; line-height:1.65; }
+
+  .splash-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; max-width:520px; margin:0 auto 36px; }
+  .stat-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:16px; text-align:center; }
+  .stat-num { font-family:var(--display); font-size:2rem; font-weight:800; background:linear-gradient(135deg,var(--accent),var(--p1)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .stat-label { font-size:0.72rem; color:var(--text2); margin-top:4px; line-height:1.3; }
+
+  /* ═══ PROGRESS ═══ */
+  .quiz-header { margin-bottom:22px; }
+  .progress-meta { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  .prog-label { font-family:var(--mono); font-size:0.68rem; color:var(--text3); letter-spacing:0.1em; }
+  .prog-frac { font-family:var(--mono); font-size:0.68rem; color:var(--accent); }
+  .progress-bar-wrap { background:var(--surface); border:1px solid var(--border); border-radius:4px; height:5px; overflow:hidden; margin-bottom:20px; }
+  .progress-bar-fill { height:100%; background:linear-gradient(90deg,var(--p1),var(--accent),var(--success)); transition:width 0.5s ease; border-radius:4px; }
+
+  /* ═══ QUESTION CARD ═══ */
+  .q-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:28px 30px; margin-bottom:18px; position:relative; overflow:hidden; }
+  .q-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg,var(--p1),var(--accent)); }
+  .q-num { font-family:var(--mono); font-size:0.62rem; color:var(--accent); letter-spacing:0.14em; text-transform:uppercase; margin-bottom:12px; display:flex; align-items:center; gap:10px; }
+  .q-num::after { content:''; flex:1; height:1px; background:rgba(45,106,143,0.2); }
+  .q-text { font-family:var(--display); font-size:1.05rem; font-weight:700; line-height:1.5; color:var(--text); margin-bottom:22px; }
+
+  /* OPTIONS */
+  .options-grid { display:grid; gap:9px; }
+  .option { background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:13px 16px; cursor:pointer; transition:all 0.18s; display:flex; align-items:flex-start; gap:12px; }
+  .option:hover:not(.locked) { border-color:rgba(45,106,143,0.5); background:rgba(45,106,143,0.07); }
+  .option.selected:not(.locked) { border-color:var(--accent); background:rgba(45,106,143,0.1); }
+
+  .option-letter { font-family:var(--mono); font-size:0.68rem; font-weight:600; color:var(--text3); background:rgba(100,70,30,0.07); border:1px solid var(--border); border-radius:4px; padding:3px 7px; flex-shrink:0; margin-top:1px; transition:all 0.18s; min-width:28px; text-align:center; }
+  .option.selected:not(.locked) .option-letter { background:rgba(45,106,143,0.2); border-color:var(--accent); color:var(--accent); }
+
+  .option-text { font-size:0.86rem; color:var(--text2); line-height:1.5; transition:color 0.18s; }
+  .option.selected:not(.locked) .option-text { color:var(--text); }
+
+  /* REVEALED STATES */
+  .option.correct { border-color:var(--success) !important; background:rgba(26,122,74,0.1) !important; }
+  .option.correct .option-letter { background:rgba(26,122,74,0.2); border-color:var(--success); color:var(--success); }
+  .option.correct .option-text { color:var(--text); }
+  .option.wrong { border-color:var(--danger) !important; background:rgba(192,57,43,0.1) !important; }
+  .option.wrong .option-letter { background:rgba(192,57,43,0.2); border-color:var(--danger); color:var(--danger); }
+  .option.wrong .option-text { color:var(--text2); }
+  .option.locked { cursor:default; }
+  .option.correct-but-not-chosen { border-color:rgba(26,122,74,0.4) !important; background:rgba(26,122,74,0.06) !important; }
+  .option.correct-but-not-chosen .option-letter { color:var(--success); border-color:rgba(0,229,160,0.5); }
+
+  /* FEEDBACK BOX */
+  .feedback-box { border-radius:10px; padding:16px 18px; margin-top:16px; display:none; animation:fadeIn 0.3s ease; }
+  .feedback-box.show { display:block; }
+  .feedback-box.fb-correct { background:rgba(26,122,74,0.1); border:1px solid rgba(26,122,74,0.4); }
+  .feedback-box.fb-wrong { background:rgba(192,57,43,0.1); border:1px solid rgba(192,57,43,0.4); }
+  .fb-header { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+  .fb-icon { font-size:1.2rem; }
+  .fb-verdict { font-family:var(--display); font-size:0.92rem; font-weight:700; }
+  .fb-verdict.v-correct { color:var(--success); }
+  .fb-verdict.v-wrong { color:var(--danger); }
+  .fb-text { font-size:0.82rem; color:var(--text2); line-height:1.6; }
+  .fb-text strong { color:var(--text); }
+  .fb-rule { font-family:var(--mono); font-size:0.68rem; color:var(--accent); margin-top:8px; padding:6px 10px; background:rgba(45,106,143,0.08); border-radius:4px; border-left:2px solid var(--accent); }
+
+  /* ACTION ROW */
+  .q-actions { display:flex; align-items:center; justify-content:space-between; margin-top:20px; flex-wrap:wrap; gap:10px; }
+  .q-hint { font-family:var(--mono); font-size:0.68rem; color:var(--text3); }
+
+  /* ═══ SCORE STRIP ═══ */
+  .score-strip { display:flex; gap:12px; margin-bottom:20px; flex-wrap:wrap; }
+  .sc { font-family:var(--mono); font-size:0.72rem; padding:6px 12px; border-radius:4px; border:1px solid; }
+  .sc-ok { border-color:rgba(26,122,74,0.4); color:var(--success); background:rgba(26,122,74,0.08); }
+  .sc-err { border-color:rgba(192,57,43,0.4); color:var(--danger); background:rgba(192,57,43,0.08); }
+  .sc-left { border-color:rgba(45,106,143,0.35); color:var(--accent); background:rgba(45,106,143,0.08); }
+
+  /* ═══ RESULTS ═══ */
+  .results-hero { text-align:center; padding:44px 0 28px; }
+  .big-score { font-family:var(--display); font-size:5.5rem; font-weight:800; line-height:1; }
+  .big-score-label { font-family:var(--mono); font-size:0.68rem; color:var(--text3); letter-spacing:0.15em; margin-top:6px; }
+  .big-score-sub { font-size:0.88rem; color:var(--text2); margin-top:10px; }
+
+  .result-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:24px 0; }
+  .r-cell { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:16px; text-align:center; }
+  .r-num { font-family:var(--display); font-size:2.2rem; font-weight:700; }
+  .r-label { font-size:0.72rem; color:var(--text2); margin-top:4px; }
+  .rc-g .r-num { color:var(--success); }
+  .rc-r .r-num { color:var(--danger); }
+  .rc-b .r-num { color:var(--accent); }
+
+  /* DETAIL LIST */
+  .detail-panel { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:22px 24px; margin:20px 0; }
+  .dp-title { font-family:var(--mono); font-size:0.64rem; color:var(--accent); letter-spacing:0.13em; text-transform:uppercase; margin-bottom:18px; display:flex; align-items:center; gap:10px; }
+  .dp-title::after { content:''; flex:1; height:1px; background:var(--border); }
+
+  .detail-item { display:flex; align-items:flex-start; gap:12px; padding:12px 0; border-bottom:1px solid rgba(180,150,100,0.4); }
+  .detail-item:last-child { border-bottom:none; }
+  .di-num { font-family:var(--mono); font-size:0.62rem; color:var(--text3); background:rgba(100,70,30,0.06); border:1px solid var(--border); border-radius:4px; padding:3px 7px; flex-shrink:0; margin-top:2px; }
+  .di-status { font-size:1rem; flex-shrink:0; margin-top:1px; }
+  .di-content { flex:1; }
+  .di-q { font-size:0.82rem; color:var(--text); line-height:1.45; margin-bottom:4px; }
+  .di-answer { font-family:var(--mono); font-size:0.7rem; }
+  .di-answer.da-ok { color:var(--success); }
+  .di-answer.da-err { color:var(--danger); }
+
+  /* INTERP */
+  .interp-card { border-radius:10px; padding:18px 20px; margin-top:18px; font-size:0.88rem; line-height:1.65; border:1px solid; font-weight:500; }
+  .interp-success { background:rgba(26,122,74,0.08); border-color:rgba(26,122,74,0.4); color:var(--success); }
+  .interp-warning { background:rgba(196,122,0,0.1); border-color:rgba(196,122,0,0.4); color:var(--warning); }
+  .interp-danger { background:rgba(192,57,43,0.08); border-color:rgba(192,57,43,0.4); color:var(--danger); }
+
+  /* THM */
+  .thm-card { background:linear-gradient(135deg,rgba(26,122,74,0.06),rgba(0,212,255,0.04)); border:1px solid rgba(26,122,74,0.3); border-radius:12px; padding:20px 24px; margin:18px 0; }
+  .thm-title { font-family:var(--mono); font-size:0.64rem; color:var(--success); letter-spacing:0.14em; text-transform:uppercase; margin-bottom:14px; display:flex; align-items:center; gap:8px; }
+  .thm-title::after { content:''; flex:1; height:1px; background:rgba(26,122,74,0.3); }
+  .thm-phrase { font-size:0.88rem; color:var(--text2); line-height:1.7; font-style:italic; border-left:3px solid var(--success); padding-left:14px; }
+  .thm-phrase strong { color:var(--text); }
+
+  .action-row { display:flex; gap:10px; flex-wrap:wrap; margin-top:24px; justify-content:center; }
+
+  @media(max-width:600px){
+    .splash-stats { grid-template-columns:repeat(3,1fr); }
+    .result-grid { grid-template-columns:1fr 1fr 1fr; }
+    .splash-title { font-size:1.9rem; }
+    .big-score { font-size:3.8rem; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top-bar">
+    <div class="logo">CHECK-BLOC <span>// Quiz HAS</span></div>
+    <div class="badge">IBODE · 1ÈRE ANNÉE</div>
+  </div>
+
+  <!-- ═══════════════ SPLASH ═══════════════ -->
+  <div id="screen-splash" class="screen active">
+    <div class="splash-hero">
+      <div class="splash-icon">📋</div>
+      <div class="splash-pretitle">Évaluation pré-formation</div>
+      <div class="splash-title">Quiz <span class="hl">Check-List</span><br>Sécurité Patient HAS</div>
+      <div class="splash-sub">10 questions pour évaluer tes connaissances sur la check-list HAS au bloc opératoire. Une seule réponse correcte par question. Tes erreurs seront expliquées en temps réel.</div>
+      <div class="splash-stats">
+        <div class="stat-card"><div class="stat-num">10</div><div class="stat-label">Questions</div></div>
+        <div class="stat-card"><div class="stat-num">3</div><div class="stat-label">Phases HAS</div></div>
+        <div class="stat-card"><div class="stat-num">6</div><div class="stat-label">Choix / question</div></div>
+      </div>
+      <button class="btn btn-primary" onclick="startQuiz()">▶ &nbsp; Commencer le quiz</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════ QUIZ ═══════════════ -->
+  <div id="screen-quiz" class="screen">
+    <div class="quiz-header">
+      <div class="progress-meta">
+        <span class="prog-label">PROGRESSION</span>
+        <span class="prog-frac" id="prog-frac">1 / 10</span>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="prog-bar" style="width:10%"></div>
+      </div>
+      <div class="score-strip">
+        <div class="sc sc-ok" id="sc-ok">✓ 0 correcte(s)</div>
+        <div class="sc sc-err" id="sc-err">✗ 0 erreur(s)</div>
+        <div class="sc sc-left" id="sc-left">⏳ 10 restante(s)</div>
+      </div>
+    </div>
+
+    <div class="q-card" id="q-card">
+      <div class="q-num" id="q-num">QUESTION 01 — STRUCTURE</div>
+      <div class="q-text" id="q-text"></div>
+      <div class="options-grid" id="options-grid"></div>
+      <div class="feedback-box" id="feedback-box">
+        <div class="fb-header">
+          <span class="fb-icon" id="fb-icon"></span>
+          <span class="fb-verdict" id="fb-verdict"></span>
+        </div>
+        <div class="fb-text" id="fb-text"></div>
+        <div class="fb-rule" id="fb-rule"></div>
+      </div>
+      <div class="q-actions">
+        <span class="q-hint" id="q-hint">Sélectionne une réponse</span>
+        <button class="btn btn-primary" id="btn-validate" onclick="handleValidate()" style="display:none">Valider →</button>
+        <button class="btn btn-success" id="btn-next" onclick="nextQuestion()" style="display:none">Question suivante →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ RESULTS ═══════════════ -->
+  <div id="screen-results" class="screen">
+    <div class="results-hero">
+      <div class="big-score" id="final-score">—</div>
+      <div class="big-score-label">SCORE FINAL — QUIZ CHECK-LIST HAS</div>
+      <div class="big-score-sub" id="score-sub"></div>
+    </div>
+
+    <div class="result-grid">
+      <div class="r-cell rc-g"><div class="r-num" id="r-ok">—</div><div class="r-label">Bonnes réponses</div></div>
+      <div class="r-cell rc-r"><div class="r-num" id="r-err">—</div><div class="r-label">Erreurs</div></div>
+      <div class="r-cell rc-b"><div class="r-num" id="r-pct">—</div><div class="r-label">Score en %</div></div>
+    </div>
+
+    <div class="interp-card" id="final-interp"></div>
+
+    <div class="detail-panel">
+      <div class="dp-title">📊 Récapitulatif question par question</div>
+      <div id="detail-list"></div>
+    </div>
+
+    <div class="thm-card">
+      <div class="thm-title">🎯 À retenir — Les 3 temps de la Check-List HAS</div>
+      <div class="thm-phrase">
+        <strong>Sign-in</strong> (avant induction) → <strong>Time-out</strong> (avant incision) → <strong>Sign-out</strong> (avant sortie de salle). Chaque étape est obligatoire, collégiale et verbale. En tant qu'IBODE, tu es <strong>acteur(rice) clé</strong> de cette démarche — pas simple exécutant(e) d'une formalité.
+      </div>
+    </div>
+
+    <div class="action-row">
+      <button class="btn btn-primary" onclick="restartQuiz()">🔄 Recommencer</button>
+      <button class="btn btn-ghost" onclick="showScreen('screen-splash')">← Accueil</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════
+const QUESTIONS = [
+  {
+    theme: 'STRUCTURE HAS',
+    text: "Selon la HAS, quels sont les trois moments obligatoires (« temps forts ») de la check-list au bloc opératoire ?",
+    options: [
+      "Accueil du patient, induction anesthésique et pansement",
+      "Avant l'induction, avant l'incision et avant la sortie de salle",
+      "Arrivée au bloc, installation chirurgicale et réveil",
+      "Avant l'incision, à la fermeture cutanée et au transfert en SSPI",
+      "Avant l'induction, avant l'incision et après le compte des compresses",
+      "Avant l'entrée en salle, avant l'anesthésie et avant l'opération"
+    ],
+    correct: 1,
+    justification: "Ces trois étapes — <strong>Sign-in, Time-out, Sign-out</strong> — constituent la structure réglementaire définie par la HAS et issue du programme OMS « Safe Surgery Saves Lives ».",
+    rule: "→ HAS 2010 : Sign-in (avant induction) · Time-out (avant incision) · Sign-out (avant sortie)"
+  },
+  {
+    theme: 'COORDINATION',
+    text: "Qui est désigné par la HAS comme le responsable de la coordination de la check-list (le « coordonnateur ») ?",
+    options: [
+      "Le chirurgien senior uniquement",
+      "L'anesthésiste-réanimateur",
+      "Un membre de l'équipe chirurgicale, anesthésique ou infirmière",
+      "Le cadre de bloc opératoire",
+      "L'étudiant(e) IBODE ou interne présent",
+      "Le patient lui-même lors de la première étape"
+    ],
+    correct: 2,
+    justification: "Toute personne de l'équipe peut être désignée coordonnateur(rice). En pratique, ce rôle est souvent tenu par <strong>l'IBODE circulant(e)</strong> ou l'IADE.",
+    rule: "→ La check-list est un outil d'équipe : le coordonnateur n'est pas nécessairement le chirurgien"
+  },
+  {
+    theme: 'SIGN-IN — IDENTITÉ',
+    text: "Lors de la première étape (avant l'induction), comment l'identité du patient doit-elle être vérifiée si celui-ci est conscient ?",
+    options: [
+      "En lui demandant de confirmer son nom de famille uniquement",
+      "En vérifiant uniquement le bracelet d'identification",
+      "En lui faisant décliner son identité complète (Nom, Prénom, Date de naissance)",
+      "En lisant le dossier patient à haute voix devant lui",
+      "Par la confirmation visuelle du chirurgien qui le connaît",
+      "En vérifiant l'étiquette sur le dossier de soin"
+    ],
+    correct: 2,
+    justification: "L'<strong>auto-déclinaison de l'identité par le patient</strong> est la règle d'or de l'identitovigilance. Une question fermée (« Vous êtes bien M. Dupont ? ») n'est pas conforme.",
+    rule: "→ Identitovigilance HAS : question ouverte + 2 identifiants concordants (nom + date de naissance)"
+  },
+  {
+    theme: 'TIME-OUT',
+    text: "Quel est l'objectif principal du « Time-out » (avant l'incision) ?",
+    options: [
+      "Vérifier que le matériel de stérilisation est bien arrivé",
+      "Permettre à l'équipe de se présenter et de confirmer les points critiques",
+      "Signer le consentement opératoire",
+      "Vérifier le compte final des compresses",
+      "Discuter du planning de la journée de bloc",
+      "Valider la facturation de l'intervention"
+    ],
+    correct: 1,
+    justification: "Le Time-out est le <strong>moment de partage d'informations cruciales</strong> avant l'acte : identité ultime, site opératoire, antibioprophylaxie, préoccupations de l'équipe. Il se conclut par un Go/No Go collégial.",
+    rule: "→ Time-out = pause collective, verbale, avec les 3 corps de métier (chirurgie, anesthésie, IBODE)"
+  },
+  {
+    theme: 'ANTIBIOPROPHYLAXIE',
+    text: "Concernant l'antibioprophylaxie, que vérifie-t-on spécifiquement lors du deuxième temps (avant l'incision) ?",
+    options: [
+      "Si le patient a des allergies aux antibiotiques",
+      "Si elle a été administrée depuis moins de 60 minutes",
+      "Le prix de l'antibiotique utilisé",
+      "Si le patient a une infection urinaire",
+      "Si l'ordonnance est signée par le chirurgien",
+      "Si l'antibiotique est disponible en pharmacie centrale"
+    ],
+    correct: 1,
+    justification: "L'efficacité maximale de l'antibioprophylaxie nécessite une administration <strong>30 à 60 minutes avant l'incision</strong>. Administrée après l'incision ou plus de 60 min avant, elle est non conforme (NO GO).",
+    rule: "→ SFAr : antibioprophylaxie dans les 30–60 min précédant l'incision — confirmée par l'anesthésiste"
+  },
+  {
+    theme: 'LATÉRALITÉ',
+    text: "Dans le cadre de la check-list, que signifie la vérification de la « latéralité » ?",
+    options: [
+      "Vérifier si le patient est gaucher ou droitier",
+      "Confirmer le côté à opérer et la présence d'un marquage cutané si nécessaire",
+      "Mesurer la tension artérielle sur les deux bras",
+      "Vérifier si le chirurgien est droitier ou gaucher pour l'installation",
+      "Savoir de quel côté de la salle se trouve l'appareil de scopie",
+      "Vérifier si le patient a des varices sur la jambe opposée"
+    ],
+    correct: 1,
+    justification: "La vérification de la latéralité consiste à <strong>confirmer le côté à opérer</strong> et s'assurer qu'un marquage cutané est en place si l'intervention concerne un organe pair. C'est un « never event » évitable.",
+    rule: "→ Marquage chirurgical par le chirurgien opérateur, en présence du patient conscient, le jour J"
+  },
+  {
+    theme: 'SIGN-OUT — IBODE',
+    text: "Lors du troisième temps (avant la sortie de salle), quelle est la responsabilité spécifique de l'IBODE concernant les dispositifs médicaux ?",
+    options: [
+      "Vérifier que le respirateur est bien éteint",
+      "Confirmer oralement le compte final des textiles, aiguilles et instruments",
+      "Réparer les instruments cassés immédiatement",
+      "Nettoyer le sol de la salle opératoire",
+      "Remplir le bon de commande de nouveau matériel",
+      "Vérifier que le patient a bien ses prothèses dentaires"
+    ],
+    correct: 1,
+    justification: "L'IBODE (instrumentiste et circulant(e)) est responsable du <strong>compte et de la confirmation orale des textiles (compresses), aiguilles et instruments</strong> pour prévenir tout oubli de corps étranger (retained surgical item).",
+    rule: "→ Compte double, indépendant, co-signé par instrumentiste + circulante avant fermeture"
+  },
+  {
+    theme: 'GESTION DES DISCORDANCES',
+    text: "Si un membre de l'équipe constate une discordance lors de la check-list, quelle doit être l'attitude immédiate ?",
+    options: [
+      "Continuer l'intervention et régler le problème après",
+      "Noter la discordance sur le dossier et poursuivre",
+      "Interrompre la procédure jusqu'à la résolution du doute",
+      "Demander l'avis du cadre de bloc uniquement",
+      "Ignorer si c'est le chirurgien qui dit que tout va bien",
+      "Refaire toute la check-list depuis le début (temps 1)"
+    ],
+    correct: 2,
+    justification: "La <strong>sécurité prime sur la hiérarchie</strong>. Chaque membre de l'équipe, quel que soit son grade ou son statut (y compris étudiant IBODE), a le droit et le devoir d'interrompre la procédure en cas de doute non résolu.",
+    rule: "→ Principe HAS : on ne passe pas à l'étape suivante tant que le point n'est pas validé — NO GO jusqu'à clarification"
+  },
+  {
+    theme: 'PRÉLÈVEMENTS',
+    text: "Concernant l'étiquetage des prélèvements, que demande la HAS avant la sortie de salle ?",
+    options: [
+      "De les envoyer anonymement pour éviter les biais",
+      "De vérifier la lecture à haute voix de l'étiquette et de la nature de la pièce",
+      "D'attendre que le patient soit réveillé pour lui montrer",
+      "De ne pas mettre d'étiquette pour gagner du temps",
+      "De laisser l'externe ou le stagiaire s'en occuper seul",
+      "De vérifier seulement si le bocal est bien fermé"
+    ],
+    correct: 1,
+    justification: "La <strong>confirmation orale croisée</strong> de l'étiquette et de la nature de la pièce sécurise le lien entre le patient et son prélèvement. L'étiquetage doit se faire en salle, immédiatement, jamais a posteriori.",
+    rule: "→ Étiquetage immédiat en salle : identité + nature + date/heure + côté + chirurgien — jamais en SSPI"
+  },
+  {
+    theme: 'VALEUR MÉDICO-LÉGALE',
+    text: "Quelle est la valeur médico-légale de la check-list renseignée ?",
+    options: [
+      "Aucune, c'est juste un document de travail interne",
+      "Elle constitue une preuve de la mise en œuvre des règles de sécurité",
+      "Elle remplace le compte-rendu opératoire du chirurgien",
+      "Elle n'est valable que si elle est signée par le directeur de l'hôpital",
+      "Elle permet de dédouaner totalement le chirurgien en cas d'erreur",
+      "Elle ne sert qu'à des fins statistiques pour la HAS"
+    ],
+    correct: 1,
+    justification: "La check-list complétée et archivée est une <strong>pièce médico-légale</strong> : en cas de litige, elle démontre que l'équipe a suivi les barrières de sécurité préconisées par la HAS.",
+    rule: "→ Document à conserver dans le dossier patient — valeur juridique et de traçabilité"
+  }
+];
+
+const LETTERS = ['A','B','C','D','E','F'];
+
+// ═══════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════
+let state = {
+  current: 0,
+  answers: [],
+  selected: null,
+  validated: false
+};
+
+// ═══════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function startQuiz() {
+  state = { current:0, answers:[], selected:null, validated:false };
+  renderQuestion();
+  showScreen('screen-quiz');
+}
+
+function restartQuiz() {
+  startQuiz();
+}
+
+// ═══════════════════════════════════════════════════
+// RENDER QUESTION
+// ═══════════════════════════════════════════════════
+function renderQuestion() {
+  const q = QUESTIONS[state.current];
+  const idx = state.current;
+  state.selected = null;
+  state.validated = false;
+
+  // Progress
+  const pct = Math.round(((idx+1)/QUESTIONS.length)*100);
+  document.getElementById('prog-bar').style.width = pct+'%';
+  document.getElementById('prog-frac').textContent = (idx+1)+' / '+QUESTIONS.length;
+
+  const ok = state.answers.filter(a=>a.correct).length;
+  const err = state.answers.filter(a=>!a.correct).length;
+  document.getElementById('sc-ok').textContent = '✓ '+ok+' correcte(s)';
+  document.getElementById('sc-err').textContent = '✗ '+err+' erreur(s)';
+  document.getElementById('sc-left').textContent = '⏳ '+(QUESTIONS.length-idx)+' restante(s)';
+
+  // Q-num
+  document.getElementById('q-num').textContent = 'QUESTION '+String(idx+1).padStart(2,'0')+' — '+q.theme;
+
+  // Q-text
+  document.getElementById('q-text').textContent = q.text;
+
+  // Options
+  const grid = document.getElementById('options-grid');
+  grid.innerHTML = '';
+  q.options.forEach((opt,i) => {
+    const div = document.createElement('div');
+    div.className = 'option';
+    div.id = 'opt-'+i;
+    div.onclick = () => selectOption(i);
+    div.innerHTML = `<span class="option-letter">${LETTERS[i]}</span><span class="option-text">${opt}</span>`;
+    grid.appendChild(div);
+  });
+
+  // Reset feedback
+  const fb = document.getElementById('feedback-box');
+  fb.className = 'feedback-box';
+  fb.innerHTML = '';
+
+  // Buttons
+  document.getElementById('btn-validate').style.display = 'none';
+  document.getElementById('btn-next').style.display = 'none';
+  const isLast = idx === QUESTIONS.length-1;
+  document.getElementById('btn-next').textContent = isLast ? 'Voir mes résultats →' : 'Question suivante →';
+
+  document.getElementById('q-hint').textContent = 'Sélectionne une réponse';
+}
+
+function selectOption(i) {
+  if (state.validated) return;
+  state.selected = i;
+  document.querySelectorAll('.option').forEach((el,j) => {
+    el.classList.toggle('selected', j===i);
+  });
+  document.getElementById('btn-validate').style.display = 'inline-flex';
+  document.getElementById('q-hint').textContent = 'Clique sur Valider pour confirmer';
+}
+
+// ═══════════════════════════════════════════════════
+// VALIDATE
+// ═══════════════════════════════════════════════════
+function handleValidate() {
+  if (state.selected === null || state.validated) return;
+  state.validated = true;
+  const q = QUESTIONS[state.current];
+  const isCorrect = state.selected === q.correct;
+
+  state.answers.push({ qIndex: state.current, chosen: state.selected, correct: isCorrect });
+
+  // Lock all options
+  document.querySelectorAll('.option').forEach((el,i) => {
+    el.classList.add('locked');
+    el.onclick = null;
+    if (i === q.correct) {
+      if (i === state.selected) {
+        el.classList.remove('selected');
+        el.classList.add('correct');
+      } else {
+        el.classList.add('correct-but-not-chosen');
+      }
+    } else if (i === state.selected && !isCorrect) {
+      el.classList.remove('selected');
+      el.classList.add('wrong');
+    }
+  });
+
+  // Feedback
+  const fb = document.getElementById('feedback-box');
+  fb.className = 'feedback-box show ' + (isCorrect ? 'fb-correct' : 'fb-wrong');
+  fb.innerHTML = `
+    <div class="fb-header">
+      <span class="fb-icon">${isCorrect ? '✅' : '🚨'}</span>
+      <span class="fb-verdict ${isCorrect ? 'v-correct' : 'v-wrong'}">${isCorrect ? 'Bonne réponse !' : 'Réponse incorrecte'}</span>
+    </div>
+    <div class="fb-text">${q.justification}</div>
+    <div class="fb-rule">${q.rule}</div>
+  `;
+
+  document.getElementById('btn-validate').style.display = 'none';
+  document.getElementById('btn-next').style.display = 'inline-flex';
+  document.getElementById('q-hint').textContent = isCorrect ? '🎯 Parfait !' : `✓ La bonne réponse était : ${LETTERS[q.correct]}. ${q.options[q.correct]}`;
+}
+
+// ═══════════════════════════════════════════════════
+// NEXT
+// ═══════════════════════════════════════════════════
+function nextQuestion() {
+  if (state.current < QUESTIONS.length-1) {
+    state.current++;
+    renderQuestion();
+    window.scrollTo(0,0);
+  } else {
+    showResults();
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// RESULTS
+// ═══════════════════════════════════════════════════
+function showResults() {
+  const ok = state.answers.filter(a=>a.correct).length;
+  const err = state.answers.filter(a=>!a.correct).length;
+  const pct = Math.round((ok/QUESTIONS.length)*100);
+
+  const color = pct>=80 ? 'var(--success)' : pct>=60 ? 'var(--warning)' : 'var(--danger)';
+  const scoreEl = document.getElementById('final-score');
+  scoreEl.textContent = ok+'/'+QUESTIONS.length;
+  scoreEl.style.background = `linear-gradient(135deg,${color},var(--accent))`;
+  scoreEl.style.webkitBackgroundClip = 'text';
+  scoreEl.style.webkitTextFillColor = 'transparent';
+
+  document.getElementById('r-ok').textContent = ok;
+  document.getElementById('r-err').textContent = err;
+  document.getElementById('r-pct').textContent = pct+'%';
+  document.getElementById('score-sub').textContent = pct>=80 ? '🎯 Excellente maîtrise de la check-list !' : pct>=60 ? '⚠️ Quelques lacunes à combler avant le stage.' : '🚨 Des bases essentielles à retravailler.';
+
+  // Interp
+  let ic, it;
+  if (pct>=80) { ic='interp-success'; it='✅ Objectif atteint — Tu maîtrises les fondamentaux de la check-list HAS. Tu es prêt(e) à les appliquer en stage bloc. Continue à approfondir avec les mises en situation clinique.'; }
+  else if (pct>=60) { ic='interp-warning'; it='⚠️ Résultats partiels — Certains points critiques (latéralité, antibioprophylaxie, rôle de l\'IBODE) méritent révision. Reprends les cours théoriques avant ton prochain stage.'; }
+  else { ic='interp-danger'; it='🚨 Des lacunes importantes — La check-list HAS est une compétence non négociable pour l\'IBODE. Reprends la formation théorique complète et rejoue le serious game.'; }
+  const interpEl = document.getElementById('final-interp');
+  interpEl.className = 'interp-card '+ic;
+  interpEl.textContent = it;
+
+  // Detail list
+  let html = '';
+  state.answers.forEach((a,i) => {
+    const q = QUESTIONS[a.qIndex];
+    const ok2 = a.correct;
+    html += `
+      <div class="detail-item">
+        <span class="di-num">Q${String(i+1).padStart(2,'0')}</span>
+        <span class="di-status">${ok2?'✅':'❌'}</span>
+        <div class="di-content">
+          <div class="di-q">${q.text}</div>
+          <div class="di-answer ${ok2?'da-ok':'da-err'}">
+            ${ok2 ? '✓ ' : '✗ Ta réponse : '+LETTERS[a.chosen]+'. — '}
+            ${ok2 ? 'Réponse correcte : '+LETTERS[q.correct]+'. '+q.options[q.correct] : 'Correct : '+LETTERS[q.correct]+'. '+q.options[q.correct]}
+          </div>
+        </div>
+      </div>`;
+  });
+  document.getElementById('detail-list').innerHTML = html;
+
+  showScreen('screen-results');
+}
+</script>
+</body>
+</html>
